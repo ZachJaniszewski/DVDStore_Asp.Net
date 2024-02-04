@@ -75,8 +75,21 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="local.publish.xml" />
+    <None Include="PostDeploy\DefaultData\Customers.sql" />
+    <None Include="PostDeploy\DefaultData\Directors.sql" />
+    <None Include="PostDeploy\DefaultData\Formats.sql" />
+    <None Include="PostDeploy\DefaultData\Genres.sql" />
+    <None Include="PostDeploy\DefaultData\Movies.sql" />
+    <None Include="PostDeploy\DefaultData\Orders.sql" />
+    <None Include="PostDeploy\DefaultData\OrderItems.sql" />
+    <None Include="PostDeploy\DefaultData\Ratings.sql" />
+    <None Include="PostDeploy\DefaultData\Users.sql" />
+    <None Include="PostDeploy\DefaultData\MovieGenres.sql" />
   </ItemGroup>
   <ItemGroup>
     <PreDeploy Include="PreDeploy\Script.PreDeployment1.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <PostDeploy Include="PostDeploy\Script.PostDeployment1.sql" />
   </ItemGroup>
 </Project>
