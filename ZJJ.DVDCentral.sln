@@ -5,6 +5,8 @@ VisualStudioVersion = 17.8.34316.72
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZJJ.DVDCentral.BL.Models", "ZJJ.DVDCentral.BL.Models\ZJJ.DVDCentral.BL.Models.csproj", "{9046CE56-0FE2-45A0-A0FB-74ED51339827}"
 EndProject
+Project("{00D1A9C2-B5F0-4AF3-8072-F6C62B433612}") = "ZJJ.DVDCentral.DB", "ZJJ.DVDCentral.DB\ZJJ.DVDCentral.DB.sqlproj", "{5C24CADF-9901-40D3-B382-72B7B4BD3179}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,12 @@ Global
 		{9046CE56-0FE2-45A0-A0FB-74ED51339827}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9046CE56-0FE2-45A0-A0FB-74ED51339827}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9046CE56-0FE2-45A0-A0FB-74ED51339827}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C24CADF-9901-40D3-B382-72B7B4BD3179}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C24CADF-9901-40D3-B382-72B7B4BD3179}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C24CADF-9901-40D3-B382-72B7B4BD3179}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{5C24CADF-9901-40D3-B382-72B7B4BD3179}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C24CADF-9901-40D3-B382-72B7B4BD3179}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C24CADF-9901-40D3-B382-72B7B4BD3179}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
