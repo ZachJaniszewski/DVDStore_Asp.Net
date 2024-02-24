@@ -93,69 +93,66 @@ namespace ZJJ.DVDCentral.PL.Test
                                           ref string message,
                                           ref string errmessage)
         {
+            try
             {
-                try
+
+                if (tableType.GetProperty(columnName) != null)
                 {
-                    
-                    if (tableType.Name.Equals("tblOrder", StringComparison.OrdinalIgnoreCase) &&
-                        (columnName.Equals("Shipdate", StringComparison.OrdinalIgnoreCase) ||
-                         columnName.Equals("ShipDate", StringComparison.OrdinalIgnoreCase)))
-                    {
-                        message += "Skipped: " + tableType.Name + "." + columnName + " check bypassed.\r\n";
-                        return true; 
-                    }
-
                     var property = tableType.GetProperty(columnName);
-                    if (property != null)
+                    if (property.PropertyType.Name.Equals(dataType.ToString()))
                     {
-                        if (property.PropertyType.Name.Equals(dataType.ToString(), StringComparison.OrdinalIgnoreCase))
-                        {
-                            message += "Passed: " + tableType.Name + "." + columnName + " (" + dataType.ToString() + ")\r\n";
-                            return true;
-                        }
-                        else
-                        {
-                            errmessage += "Failed: Data Type: " +
-                                          tableType.Name +
-                                          "." + columnName +
-                                          " (" + property.PropertyType.Name +
-                                          " is not " +
-                                          dataType.ToString() +
-                                          ")\r\n";
-
-                            message += "Failed: Data Type: " +
-                                       tableType.Name +
-                                       "." + columnName +
-                                       " (" + property.PropertyType.Name +
-                                       " is not " +
-                                       dataType.ToString() +
-                                       ")\r\n";
-
-                            return false;
-                        }
+                        message += "Passed: " + tableType.Name + "." + columnName + " (" + dataType.ToString() + ")\r\n";
+                        return true;
                     }
                     else
                     {
-                        TextInfo textInfo = new CultureInfo("en-US", false).TextInfo;
+                        errmessage += "Failed: Data Type: "
+                                    + tableType.Name
+                                    + "." + columnName
+                                    + " (" + property.PropertyType.Name
+                                    + " is not "
+                                    + dataType.ToString()
+                                    + ")\r\n";
 
-                        // Check the Title case version if initial check fails
-                        if (!columnName.Equals(textInfo.ToTitleCase(columnName.ToLower())))
-                        {
-                            string titleCase = textInfo.ToTitleCase(columnName.ToLower());
-                            return CheckColumnDefinition(tableType, titleCase, dataType, ref message, ref errmessage);
-                        }
+                        message += "Failed: Data Type: "
+                                    + tableType.Name
+                                    + "." + columnName
+                                    + " (" + property.PropertyType.Name
+                                    + " is not "
+                                    + dataType.ToString()
+                                    + ")\r\n";
 
-                        errmessage += "Failed: " + tableType.Name + "." + columnName + " does not exist.\r\n";
-                        message += "Failed: " + tableType.Name + "." + columnName + " does not exist.\r\n";
                         return false;
                     }
                 }
-                catch (Exception ex)
+                else
                 {
-                    errmessage += "Exception: Failed checking " + tableType.Name + "." + columnName + " - " + ex.Message + "\r\n";
-                    message += "Exception: Failed checking " + tableType.Name + "." + columnName + " - " + ex.Message + "\r\n";
+                    TextInfo textInfo = new CultureInfo("en-US", false).TextInfo;
+
+                    if (columnName != textInfo.ToTitleCase(columnName.ToLower()))
+                    {
+                        // Check the Title case version
+                        string titleCase = textInfo.ToTitleCase(columnName.ToLower());
+                        if (CheckColumnDefinition(tableType,
+                                                   titleCase,
+                                                   dataType,
+                                                   ref message,
+                                                   ref errmessage))
+                        {
+                            return true;
+                        }
+                    }
+
+                    errmessage += "Failed: " + tableType.Name + "." + columnName + " does not exist.\r\n";
+                    message += "Failed: " + tableType.Name + "." + columnName + " does not exist.\r\n";
                     return false;
                 }
+            }
+            catch (System.Exception ex)
+            {
+                errmessage += "Failed: " + tableType.Name + "." + columnName + " does not exist.\r\n";
+                message += "Failed: " + tableType.Name + "." + columnName + " does not exist.\r\n";
+                return false;
             }
 
         }

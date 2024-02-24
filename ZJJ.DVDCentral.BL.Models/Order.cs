@@ -14,6 +14,8 @@ namespace ZJJ.DVDCentral.BL.Models
 
         public DateTime OrderDate { get; set; }
 
+        public DateTime ShipDate { get; set; }
+
         public int UserId { get; set; }
 
 
