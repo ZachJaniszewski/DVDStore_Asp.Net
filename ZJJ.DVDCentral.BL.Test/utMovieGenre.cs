@@ -35,7 +35,7 @@ namespace ZJJ.DVDCentral.BL.Test
             var deleted = MovieGenreManager.Delete(newMovieGenreId);
 
             
-            Assert.IsTrue(deleted);
+            Assert.IsTrue(deleted);  
         }
     }
 }
