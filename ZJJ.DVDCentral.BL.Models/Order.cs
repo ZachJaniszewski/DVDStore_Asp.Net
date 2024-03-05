@@ -18,7 +18,7 @@ namespace ZJJ.DVDCentral.BL.Models
 
         public int UserId { get; set; }
 
-
+        public List<OrderItem> OrderItems { get; set;} = new List<OrderItem>();
 
 
     }
