@@ -17,6 +17,26 @@ namespace ZJJ.DVDCentral.BL.Test
         }
 
         [TestMethod]
+        public void LoadByIdTest()
+        {
+            int id = OrderItemManager.Load().LastOrDefault().Id;
+            Order order = OrderManager.LoadById(id);
+            Assert.AreEqual(order.Id, id);
+            Assert.IsTrue(order.OrderItems.Count > 0);
+        }
+
+
+        [TestMethod]
+        public void LoadByOrderIdTest()
+        {
+            int customerid = OrderManager.Load().FirstOrDefault().CustomerId;
+
+            Assert.AreEqual(OrderManager.LoadById(customerid).CustomerId, customerid);
+        }
+
+
+
+        [TestMethod]
         public void InsertTest()
         {
             int id = 0;
@@ -42,6 +62,44 @@ namespace ZJJ.DVDCentral.BL.Test
             Assert.AreEqual(1, results);
         }
 
+
+        [TestMethod]
+        public void InsertOrderItemsTest()
+        {
+            Order order = new Order
+            {
+
+                CustomerId = 99,
+                OrderDate = DateTime.Now,
+                ShipDate = DateTime.Now,
+                UserId = 99,
+                OrderItems = new List<OrderItem>()
+                {
+                    new OrderItem
+                    {
+                        Id = 88,
+                        MovieId = 1,
+                        Cost = 9,
+                        Quantity = 8
+
+                    },
+                    new OrderItem
+                    {
+                        Id = 99,
+                        MovieId = 2,
+                        Cost = 8,
+                        Quantity = 2
+
+                    }
+
+
+                }
+            };
+            int result = OrderManager.Insert(order, true);
+            Assert.AreEqual(order.OrderItems[1].OrderId, order.Id);
+            Assert.AreEqual(3, result);
+
+        }
         [TestMethod]
         public void UpdateTest()
         {

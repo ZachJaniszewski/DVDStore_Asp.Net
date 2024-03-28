@@ -228,7 +228,7 @@ namespace ZJJ.DVDCentral.BL
             }
         }
 
-        public static List<Movie > Load()
+        public static List<Movie > Load(int? genreId = null)
         {
             try
             {
@@ -236,7 +236,10 @@ namespace ZJJ.DVDCentral.BL
 
                 using (DVDCentralEntities dc = new DVDCentralEntities())
                 {
+
                     (from m in dc.tblMovies
+                     join mg in dc.tblMovieGenres on m.Id equals mg.Id
+                     where mg.GenreId == genreId || genreId == null
                      select new
                      {
                          m.Id,
@@ -247,7 +250,8 @@ namespace ZJJ.DVDCentral.BL
                          m.RatingId,
                          m.Cost,
                          m.InStkQty,
-                         m.ImagePath
+                         m.ImagePath,
+                         GenreId = mg.GenreId
 
                      })
                      .ToList()

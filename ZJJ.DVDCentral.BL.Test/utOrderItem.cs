@@ -17,6 +17,14 @@ namespace ZJJ.DVDCentral.BL.Test
         }
 
         [TestMethod]
+        public void LoadByOrderIdTest()
+        {
+            int orderId = OrderItemManager.Load().FirstOrDefault().OrderId;
+            Assert.IsTrue(OrderItemManager.LoadByOrderId(orderId).Count > 0);
+        }
+
+
+        [TestMethod]
         public void InsertTest()
         {
             int id = 0;

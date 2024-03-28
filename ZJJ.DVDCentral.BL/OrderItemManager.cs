@@ -112,7 +112,7 @@ namespace ZJJ.DVDCentral.BL
 
                     if (entity != null)
                     {
-                        entity.OrderId= orderitem.OrderId;
+                        entity.OrderId = orderitem.OrderId;
                         entity.Quantity = orderitem.Quantity;
                         entity.MovieId = orderitem.MovieId;
                         entity.Cost = orderitem.Cost;
@@ -206,7 +206,40 @@ namespace ZJJ.DVDCentral.BL
             }
         }
 
-        public static List<OrderItem> Load()
+        public static List<OrderItem> LoadByOrderId(int orderId)
+        {
+            try
+            {
+                List<OrderItem> orderItems = new List<OrderItem>();
+
+                using (DVDCentralEntities dc = new DVDCentralEntities())
+                {
+                    var entities = dc.tblOrderItems.Where(oi => oi.OrderId == orderId).ToList();
+
+                    foreach (var entity in entities)
+                    {
+                        orderItems.Add(new OrderItem
+                        {
+                            Id = entity.Id,
+                            OrderId = entity.OrderId,
+                            Quantity = entity.Quantity,
+                            MovieId = entity.MovieId,
+                            Cost = (float)Math.Round(entity.Cost, 2)
+                      
+                        });
+                    }
+
+                    return orderItems;
+                }
+            }
+            catch (Exception)
+            {
+                throw; 
+            }
+        }
+    
+
+    public static List<OrderItem> Load()
         {
             try
             {
@@ -233,6 +266,7 @@ namespace ZJJ.DVDCentral.BL
                          Quantity= orderitem.Quantity,
                          MovieId = orderitem.MovieId,
                          Cost = (float)Math.Round(orderitem.Cost, 2)
+                        
 
                      }));
 
