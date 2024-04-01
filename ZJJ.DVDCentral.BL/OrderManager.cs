@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,8 +36,7 @@ namespace ZJJ.DVDCentral.BL
                 //IMPORTNAT = BACKFILL THE REFERENCE ID
                 id = order.Id;
 
-
-                return 0;
+                return results;
             }
             catch (Exception)
             {
@@ -53,69 +53,51 @@ namespace ZJJ.DVDCentral.BL
                 int results = 0;
                 using (DVDCentralEntities dc = new DVDCentralEntities())
                 {
-                    using (var transaction = dc.Database.BeginTransaction())
+                    using (IDbContextTransaction transaction = rollback ? dc.Database.BeginTransaction() : null)
                     {
-                        try
+
+                        tblOrder orderEntity = new tblOrder
                         {
-                            tblOrder entity = new tblOrder
+                            CustomerId = order.CustomerId,
+                            OrderDate = order.OrderDate,
+                            ShipDate = order.ShipDate,
+                            UserId = order.UserId
+                        };
+
+                        dc.tblOrders.Add(orderEntity);
+                        results += dc.SaveChanges(); 
+
+                        
+                        order.Id = orderEntity.Id;
+
+                       
+                        foreach (var item in order.OrderItems)
+                        {
+                            tblOrderItem orderItemEntity = new tblOrderItem
                             {
-                            
-                                CustomerId = order.CustomerId,
-                                OrderDate = order.OrderDate,
-                                ShipDate = order.ShipDate,
-                                UserId = order.UserId
+                                OrderId = orderEntity.Id, 
+                                MovieId = item.MovieId,
+                                Quantity = item.Quantity,
+                                Cost = item.Cost
                             };
 
-                            dc.tblOrders.Add(entity);
-                            dc.SaveChanges();
-
-                          
-                            order.Id = entity.Id;
-
-                         
-                            foreach (var item in order.OrderItems)
-                            {
-                                tblOrderItem orderItemEntity = new tblOrderItem
-                                {
-                                    OrderId = entity.Id, 
-                                    MovieId = item.MovieId,
-                                    Quantity = item.Quantity,
-                                    Cost = item.Cost 
-                                };
-
-                                dc.tblOrderItems.Add(orderItemEntity);
-                            }
-
- 
-                            results += dc.SaveChanges();
-
-                            
-                            if (!rollback)
-                            {
-                                transaction.Commit();
-                            }
-                            else
-                            {
-                                transaction.Rollback();
-                            }
+                            dc.tblOrderItems.Add(orderItemEntity);
                         }
-                        catch (Exception)
-                        {
-                            
-                            transaction.Rollback();
-                            throw; 
-                        }
+
+                        results += dc.SaveChanges(); 
+
+                    
+                        if (rollback) transaction?.Rollback();
+                        else transaction?.Commit();
                     }
                 }
 
-                return results; 
+                return results;
             }
             catch (Exception)
             {
-
                 throw;
             }
-
         }
 
 
@@ -195,43 +177,58 @@ namespace ZJJ.DVDCentral.BL
 
         public static Order LoadById(int id)
         {
-
             try
             {
                 using (DVDCentralEntities dc = new DVDCentralEntities())
                 {
-                   var entity = dc.tblOrders.FirstOrDefault(o => o.Id == id);
+                    var orderDetails = (from o in dc.tblOrders
+                                        where o.Id == id
+                                        select new
+                                        {
+                                            o.Id,
+                                            o.CustomerId,
+                                            o.OrderDate,
+                                            o.ShipDate,
+                                            o.UserId,
+                                            OrderItems = (from oi in dc.tblOrderItems
+                                                          where oi.OrderId == o.Id
+                                                          select new OrderItem
+                                                          {
+                                                              Id = oi.Id,
+                                                              MovieId = oi.MovieId,
+                                                              Quantity = oi.Quantity,
+                                                              Cost = (float)oi.Cost, 
+                                                              OrderId = oi.OrderId
+                                                          }).ToList()
+                                        }).FirstOrDefault();
 
-                    if (entity != null)
+                    if (orderDetails != null)
                     {
+                      
                         Order order = new Order
                         {
-                            Id = entity.Id,
-                            CustomerId = entity.CustomerId,
-                            OrderDate = entity.OrderDate,
-                            ShipDate = entity.ShipDate,
-                            UserId = entity.UserId,
-                            OrderItems = new List<OrderItem>()
-                         
+                            Id = orderDetails.Id,
+                            CustomerId = orderDetails.CustomerId,
+                            OrderDate = orderDetails.OrderDate,
+                            ShipDate = orderDetails.ShipDate,
+                            UserId = orderDetails.UserId,
+                            OrderItems = orderDetails.OrderItems
                         };
-
-                        order.OrderItems = OrderItemManager.LoadByOrderId(order.Id);
 
                         return order;
                     }
                     else
                     {
-                        throw new Exception();
+                        throw new Exception("Order not found.");
                     }
                 }
-
             }
             catch (Exception)
             {
-
                 throw;
             }
         }
+
 
         public static List<Order> Load(int? customerId = null)
         {

@@ -46,54 +46,39 @@ namespace ZJJ.DVDCentral.BL
 
         }
 
-        public static int Insert(OrderItem orderitem, bool rollback = false)
+        public static int Insert(OrderItem orderItem, bool rollback = false)
         {
             try
             {
-                int results = 0;
                 using (DVDCentralEntities dc = new DVDCentralEntities())
                 {
-                    IDbContextTransaction transaction = null;
-                    if (rollback) transaction = dc.Database.BeginTransaction();
+                    var transaction = rollback ? dc.Database.BeginTransaction() : null;
 
-                    tblOrderItem entity = new tblOrderItem();
-
-                    if (dc.tblOrderItems.Any())
+                    var entity = new tblOrderItem
                     {
-                        entity.Id = dc.tblOrderItems.Max(oi => oi.Id) + 1;
-                    }
-                    else
-                    {
-                        entity.Id = 1;
-                    }
-
-
-                    entity.Id = dc.tblOrderItems.Any() ? dc.tblOrderItems.Max(oi => oi.Id) + 1 : 1;
-                    entity.OrderId = orderitem.OrderId;
-                    entity.Quantity = orderitem.Quantity;
-                    entity.MovieId = orderitem.MovieId;
-                    entity.Cost = orderitem.Cost;
-
-
-                    //IMPORTANT = BACK FILL THE ID
-                    orderitem.Id = entity.Id;
+                        
+                        OrderId = orderItem.OrderId,
+                        Quantity = orderItem.Quantity,
+                        MovieId = orderItem.MovieId,
+                        Cost = orderItem.Cost
+                    };
 
                     dc.tblOrderItems.Add(entity);
-                    results = dc.SaveChanges();
+                    int results = dc.SaveChanges();
 
-                    if (rollback) transaction.Rollback();
+                    
+                    orderItem.Id = entity.Id; 
 
+                    if (rollback) transaction?.Rollback();
+                    else transaction?.Commit();
 
+                    return results; 
                 }
-
-                return results;
             }
             catch (Exception)
             {
-
                 throw;
             }
-
         }
 
 
