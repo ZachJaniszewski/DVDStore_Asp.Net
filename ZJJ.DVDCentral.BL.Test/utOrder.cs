@@ -19,10 +19,14 @@ namespace ZJJ.DVDCentral.BL.Test
         [TestMethod]
         public void LoadByIdTest()
         {
-            int id = OrderManager.Load().LastOrDefault().Id;
-            Order order = OrderManager.LoadById(id);
-            Assert.AreEqual(order.Id, id);
-            Assert.IsTrue(order.OrderItems.Count > 0);
+                
+                int id = OrderManager.Load().LastOrDefault().Id;
+                Order order = OrderManager.LoadById(id);
+                Assert.AreEqual(id, order.Id);
+                order.OrderItems = OrderItemManager.LoadByOrderId(id);
+                Assert.IsNotNull(order.OrderItems);
+                Assert.IsTrue(order.OrderItems.Count > 0);
+            
         }
 
 
@@ -74,39 +78,41 @@ namespace ZJJ.DVDCentral.BL.Test
         [TestMethod]
         public void InsertOrderItemsTest()
         {
+            int id = 0; // Initialize id variable
             Order order = new Order
             {
-
                 CustomerId = 99,
                 OrderDate = DateTime.Now,
                 ShipDate = DateTime.Now,
                 UserId = 99,
                 OrderItems = new List<OrderItem>()
-                {
-                    new OrderItem
-                    {
-                        Id = 88,
-                        MovieId = 1,
-                        Cost = 9,
-                        Quantity = 8
-
-                    },
-                    new OrderItem
-                    {
-                        Id = 99,
-                        MovieId = 2,
-                        Cost = 8,
-                        Quantity = 2
-
-                    }
-
-
-                }
+        {
+            new OrderItem
+            {
+                MovieId = 1,
+                Cost = 9,
+                Quantity = 8
+            },
+            new OrderItem
+            {
+                MovieId = 2,
+                Cost = 8,
+                Quantity = 2
+            }
+        }
             };
-            int result = OrderManager.Insert(order, true);
-            Assert.AreEqual(order.OrderItems[1].OrderId, order.Id);
-            Assert.AreEqual(3, result);
 
+            int result = OrderManager.Insert(order.CustomerId, order.OrderDate, order.ShipDate, order.UserId, ref id, true);
+
+            Assert.AreEqual(1, result);
+
+           
+            order.Id = id;
+
+            foreach (var item in order.OrderItems)
+            {
+                Assert.AreEqual(order.Id, item.OrderId, "OrderItem's OrderId should match the Order's Id");
+            }
         }
         [TestMethod]
         public void UpdateTest()

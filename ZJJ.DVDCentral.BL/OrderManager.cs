@@ -31,12 +31,15 @@ namespace ZJJ.DVDCentral.BL
 
 
                 };
-                int results = Insert(order, rollback);
+                int orderResults = Insert(order, rollback);
 
-                //IMPORTNAT = BACKFILL THE REFERENCE ID
+                
+                int totalResults = orderResults;
+
+               
                 id = order.Id;
 
-                return results;
+                return totalResults;
             }
             catch (Exception)
             {
@@ -45,6 +48,7 @@ namespace ZJJ.DVDCentral.BL
             }
 
         }
+
 
         public static int Insert(Order order, bool rollback = false)
         {
@@ -55,7 +59,6 @@ namespace ZJJ.DVDCentral.BL
                 {
                     using (IDbContextTransaction transaction = rollback ? dc.Database.BeginTransaction() : null)
                     {
-
                         tblOrder orderEntity = new tblOrder
                         {
                             CustomerId = order.CustomerId,
@@ -65,17 +68,15 @@ namespace ZJJ.DVDCentral.BL
                         };
 
                         dc.tblOrders.Add(orderEntity);
-                        results += dc.SaveChanges(); 
+                        results += dc.SaveChanges();
 
-                        
                         order.Id = orderEntity.Id;
 
-                       
                         foreach (var item in order.OrderItems)
                         {
                             tblOrderItem orderItemEntity = new tblOrderItem
                             {
-                                OrderId = orderEntity.Id, 
+                                OrderId = orderEntity.Id,
                                 MovieId = item.MovieId,
                                 Quantity = item.Quantity,
                                 Cost = item.Cost
@@ -84,11 +85,12 @@ namespace ZJJ.DVDCentral.BL
                             dc.tblOrderItems.Add(orderItemEntity);
                         }
 
-                        results += dc.SaveChanges(); 
+                        results += dc.SaveChanges();
 
-                    
-                        if (rollback) transaction?.Rollback();
-                        else transaction?.Commit();
+                        if (rollback)
+                            transaction?.Rollback();
+                        else
+                            transaction?.Commit();
                     }
                 }
 
