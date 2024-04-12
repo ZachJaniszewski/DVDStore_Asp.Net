@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ZJJ.DVDCentral.BL.Models;
 using ZJJ.DVDCentral.BL;
+using Microsoft.AspNetCore.Http.Extensions;
+using ZJJ.DVDCentral.UI.Models;
 
 namespace ZJJ.DVDCentral.UI.Controllers
 {
@@ -18,7 +20,11 @@ namespace ZJJ.DVDCentral.UI.Controllers
 
         public IActionResult Create()
         {
-            return View();
+            ViewBag.Title = "Create a Director";
+            if (Authenticate.IsAuthenticated(HttpContext))
+                return View();
+            else
+                return RedirectToAction("Login", "User", new { returnUrl = UriHelper.GetDisplayUrl(HttpContext.Request) });
         }
 
         [HttpPost]
@@ -38,7 +44,9 @@ namespace ZJJ.DVDCentral.UI.Controllers
 
         public IActionResult Edit(int id)
         {
-            return View(DirectorManager.LoadById(id));
+            var item = DirectorManager.LoadById(id);
+            ViewBag.Title = "Edit" + item.FirstName + " " + item.LastName;
+            return View(item);
         }
 
         [HttpPost]

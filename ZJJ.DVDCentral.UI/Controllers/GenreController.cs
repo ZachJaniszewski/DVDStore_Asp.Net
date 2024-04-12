@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ZJJ.DVDCentral.BL.Models;
 using ZJJ.DVDCentral.BL;
+using Microsoft.AspNetCore.Http.Extensions;
+using ZJJ.DVDCentral.UI.Models;
 
 namespace ZJJ.DVDCentral.UI.Controllers
 {
@@ -18,7 +20,11 @@ namespace ZJJ.DVDCentral.UI.Controllers
 
         public IActionResult Create()
         {
-            return View();
+            ViewBag.Title = "Create a Genre";
+            if (Authenticate.IsAuthenticated(HttpContext))
+                return View();
+            else
+                return RedirectToAction("Login", "User", new { returnUrl = UriHelper.GetDisplayUrl(HttpContext.Request) });
         }
 
         [HttpPost]
@@ -38,7 +44,9 @@ namespace ZJJ.DVDCentral.UI.Controllers
 
         public IActionResult Edit(int id)
         {
-            return View(GenreManager.LoadById(id));
+            var item = GenreManager.LoadById(id);
+            ViewBag.Title = "Edit" + item.Description;
+            return View(item);
         }
 
         [HttpPost]

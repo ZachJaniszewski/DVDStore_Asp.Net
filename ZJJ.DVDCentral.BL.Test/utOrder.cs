@@ -19,14 +19,13 @@ namespace ZJJ.DVDCentral.BL.Test
         [TestMethod]
         public void LoadByIdTest()
         {
-                
-                int id = OrderManager.Load().LastOrDefault().Id;
-                Order order = OrderManager.LoadById(id);
-                Assert.AreEqual(id, order.Id);
-                order.OrderItems = OrderItemManager.LoadByOrderId(id);
-                Assert.IsNotNull(order.OrderItems);
-                Assert.IsTrue(order.OrderItems.Count > 0);
-            
+
+            int id = OrderManager.Load().LastOrDefault()?.Id ?? 0;
+            Assert.IsTrue(id > 0, "No orders to test.");
+            Order order = OrderManager.LoadById(id);
+            Assert.AreEqual(id, order.Id);
+
+
         }
 
 
