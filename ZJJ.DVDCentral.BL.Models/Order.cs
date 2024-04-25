@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,10 +13,13 @@ namespace ZJJ.DVDCentral.BL.Models
 
         public int CustomerId { get; set; }
 
+        [DisplayName("Order Date")]
         public DateTime OrderDate { get; set; }
 
+        [DisplayName("Ship Date")]
         public DateTime ShipDate { get; set; }
 
+        [DisplayName("User Id")]
         public int UserId { get; set; }
 
         public List<OrderItem> OrderItems { get; set;} = new List<OrderItem>();

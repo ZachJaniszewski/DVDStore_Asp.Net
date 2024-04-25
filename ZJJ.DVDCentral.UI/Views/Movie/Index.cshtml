@@ -5,12 +5,13 @@
 }
 
 
-<p>
+<p class="m-2">
     <a asp-action="Create">Create New</a>
 </p>
 <table class="table">
     <thead>
         <tr>
+            <th></th>
             <th>
                 @Html.DisplayNameFor(model => model.Title)
             </th>
@@ -18,29 +19,23 @@
                 @Html.DisplayNameFor(model => model.Description)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.FormatId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DirectorId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.RatingId)
-            </th>
-            <th>
                 @Html.DisplayNameFor(model => model.Cost)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.InStkQty)
             </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ImagePath)
-            </th>
-            <th></th>
         </tr>
     </thead>
     <tbody>
 @foreach (var item in Model) {
         <tr>
+            <td>
+                    <img src="~/images/@item.ImagePath"
+                         id="programimage"
+                         alt="@item.Description"
+                         onclick="on('/images/@item.ImagePath')"
+                         class="imagepropsmall" />
+            </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Title)
             </td>
@@ -48,22 +43,10 @@
                 @Html.DisplayFor(modelItem => item.Description)
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.FormatId)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.DirectorId)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.RatingId)
-            </td>
-            <td>
                 @Html.DisplayFor(modelItem => item.Cost)
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.InStkQty)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.ImagePath)
             </td>
             <td>
                 @Html.ActionLink("Edit", "Edit", new { id=item.Id }) |

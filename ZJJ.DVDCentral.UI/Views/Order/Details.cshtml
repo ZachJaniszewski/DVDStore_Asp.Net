@@ -5,9 +5,8 @@
 }
 
 
-<div>
-    <h4>Order</h4>
-    <hr />
+<div class="m-2">
+ 
     <dl class="row">
  
         <dt class = "col-sm-2">
@@ -40,9 +39,7 @@
 <table class="table">
     <thead>
         <tr>
-            <th>
-                Id
-            </th>
+            
             <th>
                 Order Id
             </th>
@@ -62,9 +59,7 @@
         @foreach (var item in ViewBag.OrderItems as IEnumerable<ZJJ.DVDCentral.BL.Models.OrderItem>)
         {
             <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Id)
-                </td>
+              
                 <td>
                     @Html.DisplayFor(modelItem => item.OrderId)
                 </td>
@@ -83,7 +78,12 @@
     </tbody>
 </table>
 
+<div class="m-2">
+    <partial name="_OrderItemPartial" model="Model.OrderItems" />
+</div>
+
 <div>
     @Html.ActionLink("Edit", "Edit", new {  id = Model.Id }) |
     <a asp-action="Index">Back to List</a>
+
 </div>

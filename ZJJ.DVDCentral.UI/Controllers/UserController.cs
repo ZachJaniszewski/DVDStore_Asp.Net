@@ -12,6 +12,7 @@ namespace ZJJ.DVDCentral.UI.Controllers
     {
         public IActionResult Index()
         {
+
             return View();
         }
 

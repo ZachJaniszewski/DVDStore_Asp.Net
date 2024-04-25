@@ -44,6 +44,18 @@
                         <li class="nav-item">
                             <a class="nav-link text-light" asp-area="" asp-controller="Movie" asp-action="Index">Movies</a>
                         </li>
+                        @if (Authenticate.IsAuthenticated(Context))
+                       {
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-area="" asp-controller="User" asp-action="Logout">Logout</a>
+                        </li>
+                       }
+                       else
+                       {
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-area="" asp-controller="User" asp-action="Login">Login</a>
+                        </li>
+                       }
                     </ul>
                     <ul class="navbar-nav">
                         <li class="nav-item">
@@ -66,6 +78,12 @@
                 </div>
                 <div>
                     @await Component.InvokeAsync("Sidebar")
+                </div>
+            </div>
+
+            <div id="overlay" onclick="off()">
+                <div id="imageproplarge">
+                    <img class="imageproplarge" id="output" />
                 </div>
             </div>
 
@@ -93,3 +111,16 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
+<script type="text/javascript">
+    function off() {
+        console.log('Off');
+        document.getElementById("overlay").style.display = "none";
+    }
+
+    function on(picture) {
+        console.log('On');
+        document.getElementById("overlay").style.display = "block";
+        document.getElementById("output").src = picture;
+    }
+</script>

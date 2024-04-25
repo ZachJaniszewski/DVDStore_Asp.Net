@@ -110,7 +110,7 @@ namespace ZJJ.DVDCentral.BL
         }
 
 
-        public static int Update(Movie movie, bool rollback = false)
+        public static int Update(Movie movie, List<int> genreIds, bool rollback = false)
         {
             try
             {
