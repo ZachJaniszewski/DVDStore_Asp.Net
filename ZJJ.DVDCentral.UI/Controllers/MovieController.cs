@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.VisualStudio.Web.CodeGeneration.Design;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using ZJJ.DVDCentral.PL;
 
 
 namespace ZJJ.DVDCentral.UI.Controllers
@@ -16,7 +17,6 @@ namespace ZJJ.DVDCentral.UI.Controllers
         {
             return View(MovieManager.Load());
         }
-
 
         public IActionResult Browse(int? id) 
         {
@@ -87,7 +87,10 @@ namespace ZJJ.DVDCentral.UI.Controllers
         {
             try
             {
-                int result = MovieManager.Update(movieVM.Movie, movieVM.SelectedGenreIds, rollback);
+           
+                int result = MovieManager.Update(movieVM.Movie, rollback);
+               
+
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)

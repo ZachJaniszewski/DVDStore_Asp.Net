@@ -32,7 +32,10 @@ namespace ZJJ.DVDCentral.BL.Models
         [DisplayName("Image")]
         public string? ImagePath { get; set; }
 
-
+        public string DirectorName { get; set; }
+        public string FormatDescription { get; set; }
+        public string RatingDescription { get; set; }
+        public string GenreNames { get; set; }
 
 
 

@@ -5,7 +5,8 @@ namespace ZJJ.DVDCentral.UI.ViewModels
 {
     public class MovieVM
     {
-        public Movie Movie { get; set; } 
+        public Movie Movie { get; set; }
+
         public List<Director> Directors { get; set; }
         public List<Genre> Genres { get; set; }
         public List<Rating> Ratings { get; set; }
@@ -16,7 +17,7 @@ namespace ZJJ.DVDCentral.UI.ViewModels
         public IFormFile File { get; set; }
     }
 
-   
+
 }
 
 

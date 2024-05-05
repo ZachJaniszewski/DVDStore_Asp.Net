@@ -55,7 +55,7 @@ namespace ZJJ.DVDCentral.BL.Test
         {
             Movie movie = MovieManager.LoadById(3);
             movie.Title = "Test";
-            int results = MovieManager.Update(movie, true);
+            int results = MovieManager.Update(movie);
             Assert.AreEqual(1, results);
         }
 

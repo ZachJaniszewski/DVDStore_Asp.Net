@@ -6,6 +6,9 @@ using System.Text;
 using System.Threading.Tasks;
 using ZJJ.DVDCentral.BL.Models;
 using ZJJ.DVDCentral.PL;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+
+
 
 namespace ZJJ.DVDCentral.BL
 {
@@ -110,7 +113,7 @@ namespace ZJJ.DVDCentral.BL
         }
 
 
-        public static int Update(Movie movie, List<int> genreIds, bool rollback = false)
+        public static int Update(Movie movie, bool rollback = false)
         {
             try
             {
@@ -127,13 +130,12 @@ namespace ZJJ.DVDCentral.BL
                     {
                         entity.Title = movie.Title;
                         entity.Description = movie.Description;
-                        entity.FormatId = movie .FormatId;
-                        entity.DirectorId = movie .DirectorId;
-                        entity.RatingId = movie .RatingId;
-                        entity.Cost = movie .Cost;
+                        entity.FormatId = movie.FormatId;
+                        entity.DirectorId = movie.DirectorId;
+                        entity.RatingId = movie.RatingId;
+                        entity.Cost = movie.Cost;
                         entity.InStkQty = movie.InStkQty;
                         entity.ImagePath = movie.ImagePath;
-
 
                         results = dc.SaveChanges();
                     }
@@ -148,10 +150,8 @@ namespace ZJJ.DVDCentral.BL
             }
             catch (Exception)
             {
-
                 throw;
             }
-
         }
 
         public static int Delete(int id, bool rollback = false)
@@ -210,7 +210,7 @@ namespace ZJJ.DVDCentral.BL
                             RatingId = entity.RatingId,
                             Cost = Convert.ToSingle(entity.Cost),
                             InStkQty = entity.InStkQty,
-                            ImagePath   = entity.ImagePath
+                            ImagePath = entity.ImagePath
 
                         };
                     }
@@ -228,46 +228,55 @@ namespace ZJJ.DVDCentral.BL
             }
         }
 
-        public static List<Movie > Load(int? genreId = null)
+        public static List<Movie> Load(int? genreId = null)
         {
             try
             {
-                List<Movie > list = new List<Movie >();
+                List<Movie> list = new List<Movie>();
 
                 using (DVDCentralEntities dc = new DVDCentralEntities())
                 {
+                    var movies = (from m in dc.tblMovies
+                                  join d in dc.tblDirectors on m.DirectorId equals d.Id
+                                  join f in dc.tblFormats on m.FormatId equals f.Id
+                                  join r in dc.tblRatings on m.RatingId equals r.Id
+                                  join mg in dc.tblMovieGenres on m.Id equals mg.MovieId into movieGenres
+                                  from mg in movieGenres.DefaultIfEmpty()
+                                  join g in dc.tblGenres on mg.GenreId equals g.Id into genres
+                                  where mg.GenreId == genreId || genreId == null
+                                  select new
+                                  {
+                                      m.Id,
+                                      m.Title,
+                                      m.Description,
+                                      m.FormatId,
+                                      m.DirectorId,
+                                      m.RatingId,
+                                      m.Cost,
+                                      m.InStkQty,
+                                      m.ImagePath,
+                                      DirectorName = d.FirstName + " " + d.LastName,
+                                      FormatDescription = f.Description,
+                                      RatingDescription = r.Description,
+                                      GenreNames = string.Join(", ", genres.Select(x => x.Description))
+                                  }).ToList();
 
-                    (from m in dc.tblMovies
-                     join mg in dc.tblMovieGenres on m.Id equals mg.Id
-                     where mg.GenreId == genreId || genreId == null
-                     select new
-                     {
-                         m.Id,
-                         m.Title,
-                         m.Description,
-                         m.FormatId,
-                         m.DirectorId,
-                         m.RatingId,
-                         m.Cost,
-                         m.InStkQty,
-                         m.ImagePath,
-                         GenreId = mg.GenreId
-
-                     })
-                     .ToList()
-                     .ForEach(movie => list.Add(new Movie
-                     {
-                         Id = movie.Id,
-                         Title = movie.Title,
-                         Description = movie.Description,
-                         FormatId = movie.FormatId,
-                         DirectorId = movie.DirectorId,
-                         RatingId = movie.RatingId,
-                         Cost = Convert.ToSingle(movie.Cost),
-                         InStkQty = movie.InStkQty,
-                         ImagePath = movie.ImagePath
-
-                     })); ;
+                    movies.ForEach(movie => list.Add(new Movie
+                    {
+                        Id = movie.Id,
+                        Title = movie.Title,
+                        Description = movie.Description,
+                        FormatId = movie.FormatId,
+                        DirectorId = movie.DirectorId,
+                        RatingId = movie.RatingId,
+                        Cost = Convert.ToSingle(movie.Cost),
+                        InStkQty = movie.InStkQty,
+                        ImagePath = movie.ImagePath,
+                        DirectorName = movie.DirectorName,
+                        FormatDescription = movie.FormatDescription,
+                        RatingDescription = movie.RatingDescription,
+                        GenreNames = movie.GenreNames
+                    }));
 
                 }
 
