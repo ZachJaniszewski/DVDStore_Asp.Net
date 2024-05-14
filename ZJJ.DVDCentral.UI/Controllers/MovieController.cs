@@ -69,11 +69,18 @@ namespace ZJJ.DVDCentral.UI.Controllers
             {
                 MovieVM movieVM = new MovieVM();
                 movieVM.Movie = MovieManager.LoadById(id);
+
+                if (movieVM.Movie == null)
+                {
+                    
+                    return NotFound(); 
+                }
+
                 movieVM.Directors = DirectorManager.Load();
                 movieVM.Genres = GenreManager.Load();
                 movieVM.Ratings = RatingManager.Load();
                 movieVM.Formats = FormatManager.Load();
-                ViewBag.Title = "Edit " + (movieVM.Movie.Description ?? "New Movie");
+
                 return View(movieVM);
             }
             else

@@ -28,9 +28,13 @@
                     <h5>In Stock: @Html.DisplayFor(modelItem => item.InStkQty)</h5>
                 </div>
                 <div class="card-footer">
-                    <a class="btn btn-sm btn-primary" asp-route-id="item.Id" asp-action="Edit">Edit</a>
-                    <a class="btn btn-sm btn-primary" asp-route-id="item.Id" asp-action="Details">Details</a>
-                    <a class="btn btn-sm btn-primary" asp-route-id="item.Id" asp-action="Delete">Delete</a>
+                    <a class="btn btn-sm btn-primary" asp-route-id="@item.Id" asp-action="Edit">Edit</a>
+                    <a class="btn btn-sm btn-primary" asp-route-id="@item.Id" asp-action="Details">Details</a>
+                    <a class="btn btn-sm btn-primary" asp-route-id="@item.Id" asp-action="Delete">Delete</a>
+                    @* <a class="btn btn-sm btn-primary" asp-route-id="@item.Id" asp-action="Add" asp-controller="ShoppingCart">+</a> *@
+                    <input class="btn btn-sm btn-primary"
+                           type="button"
+                           onclick="AddToCart(@item.Id)" value="+" />
                 </div>
             </div>
         </div>

@@ -66,4 +66,5 @@
 <div class="m-2">
     @Html.ActionLink("Edit", "Edit", new {  id = Model.Id }) |
     <a asp-action="Index">Back to List</a>
+    <a class="btn btn-primary" asp-action="Add" asp-controller="ShoppingCart" asp-route-id="@Model.Id">Add to Cart</a>
 </div>

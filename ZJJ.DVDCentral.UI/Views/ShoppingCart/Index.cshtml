@@ -1,0 +1,59 @@
+﻿@model ZJJ.DVDCentral.BL.Models.ShoppingCart
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Items[0].Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Items[0].Description)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.Items[0].Cost)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Items[0].InStkQty)
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.Items) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Cost)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.InStkQty)
+            </td>
+            <td>
+                   @Html.ActionLink("Remove", "Remove", new { id = item.Id })
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+<div class="m-2">
+    <p><b>Subtotal:</b>: @Html.DisplayFor(model => model.SubTotal)</p>
+    <p><b>Tax:</b>: @Html.DisplayFor(model => model.Tax)</p>
+    <p><b>Total:</b>: @Html.DisplayFor(model => model.Total)</p>
+</div>
+
+<div class="m-2">
+    <a class="btn btn-primary" asp-action="Checkout" asp-controller="ShoppingCart">Check Out</a>
+</div>

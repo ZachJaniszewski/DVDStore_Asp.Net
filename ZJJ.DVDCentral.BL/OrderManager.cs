@@ -13,11 +13,11 @@ namespace ZJJ.DVDCentral.BL
     public static class OrderManager
     {
         public static int Insert(int customerId,
-                               DateTime orderDate ,
-                               DateTime shipDate,
-                               int userId,
-                               ref int id,
-                               bool rollback = false)
+                         DateTime orderDate,
+                         DateTime shipDate,
+                         int userId,
+                         ref int id,
+                         bool rollback = false)
         {
             try
             {
@@ -27,28 +27,20 @@ namespace ZJJ.DVDCentral.BL
                     OrderDate = orderDate,
                     ShipDate = shipDate,
                     UserId = userId
-
-
-
                 };
-                int orderResults = Insert(order, rollback);
 
-                
+                int orderResults = Insert(order, rollback);
                 int totalResults = orderResults;
 
-               
                 id = order.Id;
 
                 return totalResults;
             }
             catch (Exception)
             {
-
                 throw;
             }
-
         }
-
 
         public static int Insert(Order order, bool rollback = false)
         {
@@ -59,33 +51,38 @@ namespace ZJJ.DVDCentral.BL
                 {
                     using (IDbContextTransaction transaction = rollback ? dc.Database.BeginTransaction() : null)
                     {
-                        tblOrder orderEntity = new tblOrder
-                        {
-                            CustomerId = order.CustomerId,
-                            OrderDate = order.OrderDate,
-                            ShipDate = order.ShipDate,
-                            UserId = order.UserId
-                        };
+                        tblOrder orderEntity = new tblOrder();
+
+                        // Manually generate the ID
+                        orderEntity.Id = dc.tblOrders.Any() ? dc.tblOrders.Max(o => o.Id) + 1 : 1;
+
+                        orderEntity.CustomerId = order.CustomerId;
+                        orderEntity.OrderDate = order.OrderDate;
+                        orderEntity.ShipDate = order.ShipDate;
+                        orderEntity.UserId = order.UserId;
 
                         dc.tblOrders.Add(orderEntity);
                         results += dc.SaveChanges();
 
-                        order.Id = orderEntity.Id;
-
                         foreach (var item in order.OrderItems)
                         {
-                            tblOrderItem orderItemEntity = new tblOrderItem
-                            {
-                                OrderId = orderEntity.Id,
-                                MovieId = item.MovieId,
-                                Quantity = item.Quantity,
-                                Cost = item.Cost
-                            };
+                            tblOrderItem orderItemEntity = new tblOrderItem();
+
+                            // Manually generate the ID for order items
+                            orderItemEntity.Id = dc.tblOrderItems.Any() ? dc.tblOrderItems.Max(oi => oi.Id) + 1 : 1;
+
+                            orderItemEntity.OrderId = orderEntity.Id;
+                            orderItemEntity.MovieId = item.MovieId;
+                            orderItemEntity.Quantity = item.Quantity;
+                            orderItemEntity.Cost = item.Cost;
 
                             dc.tblOrderItems.Add(orderItemEntity);
                         }
 
                         results += dc.SaveChanges();
+
+                        // IMPORTANT - BACKFILL THE ORDER ID
+                        order.Id = orderEntity.Id;
 
                         if (rollback)
                             transaction?.Rollback();
@@ -93,7 +90,6 @@ namespace ZJJ.DVDCentral.BL
                             transaction?.Commit();
                     }
                 }
-
                 return results;
             }
             catch (Exception)
@@ -101,6 +97,9 @@ namespace ZJJ.DVDCentral.BL
                 throw;
             }
         }
+
+
+
 
 
         public static int Update(Order order, bool rollback = false)
@@ -241,6 +240,8 @@ namespace ZJJ.DVDCentral.BL
                 using (DVDCentralEntities dc = new DVDCentralEntities())
                 {
                     (from o in dc.tblOrders
+                     join c in dc.tblCustomers on o.CustomerId equals c.Id
+                     join u in dc.tblUsers on o.UserId equals u.Id
                      where o.CustomerId == customerId || customerId == null
                      select new
                      {
@@ -248,8 +249,10 @@ namespace ZJJ.DVDCentral.BL
                          o.CustomerId,
                          o.OrderDate,
                          o.ShipDate,
-                         o.UserId
-                       
+                         o.UserId,
+                         CustomerName = c.FirstName + " " + c.LastName,
+                        
+
                      })
                      .ToList()
                      .ForEach(order => list.Add(new Order
@@ -258,7 +261,8 @@ namespace ZJJ.DVDCentral.BL
                          CustomerId = order.CustomerId,
                          OrderDate = order.OrderDate,
                          ShipDate = order.ShipDate,
-                         UserId = order.UserId
+                         UserId = order.UserId,
+                         CustomerName = order.CustomerName,
 
                      }));
 

@@ -1,33 +1,29 @@
-﻿@model IEnumerable<ZJJ.DVDCentral.BL.Models.OrderItem>
+﻿@model IEnumerable<ZJJ.DVDCentral.UI.ViewModels.OrderItemVM>
 
 <table id="myData" class="table">
     <thead>
         <tr>
-            
-            <th>@Html.DisplayNameFor(model => model.OrderId)</th>
-            <th>@Html.DisplayNameFor(model => model.Quantity)</th>
-            <th>@Html.DisplayNameFor(model => model.MovieId)</th>
-            <th>@Html.DisplayNameFor(model => model.Cost)</th>
-          
- 
+            <th>Image</th>
+            <th>Title</th>
+            <th>Quantity</th>
+            <th>Cost</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var item in Model)
         {
             <tr>
-             
-                <td>@Html.DisplayFor(modelItem => item.OrderId)</td>
-                <td>@Html.DisplayFor(modelItem => item.Quantity)</td>
-                <td>@Html.DisplayFor(modelItem => item.MovieId)</td>
-                <td>@Html.DisplayFor(modelItem => item.Cost)</td>
-               
                 <td>
-             
-
-                    <a asp-controller="Order" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                    <a asp-controller="Order" asp-action="Details" asp-route-id="@item.Id">Details</a>
-                    <a asp-controller="Order" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    <img src="@Url.Content("~/images/" + item.MovieImagePath)" alt="Movie Image" style="width: 100px; height: 60px;">
+                </td>
+                <td>@item.MovieTitle</td>
+                <td>@item.Quantity</td>
+                <td>@item.Cost.ToString("C")</td>
+                <td>
+                    <a asp-controller="Order" asp-action="Edit" asp-route-id="@item.MovieId">Edit</a>
+                    <a asp-controller="Order" asp-action="Details" asp-route-id="@item.MovieId">Details</a>
+                    <a asp-controller="Order" asp-action="Delete" asp-route-id="@item.MovieId">Delete</a>
                 </td>
             </tr>
         }

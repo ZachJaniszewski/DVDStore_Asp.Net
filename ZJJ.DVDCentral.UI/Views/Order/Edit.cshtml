@@ -1,81 +1,31 @@
-﻿@model ZJJ.DVDCentral.BL.Models.Order
+﻿@model ZJJ.DVDCentral.UI.ViewModels.CustomerOrdersVM
 
 @{
     ViewData["Title"] = "Edit";
 }
 
 
-<div class="row m-2">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <input hidden asp-for="Id" class="form-control" />
-
-            <div class="form-group">
-                <label asp-for="CustomerId" class="control-label"></label>
-                <input asp-for="CustomerId" class="form-control" />
-                <span asp-validation-for="CustomerId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="OrderDate" class="control-label"></label>
-                <input asp-for="OrderDate" class="form-control" />
-                <span asp-validation-for="OrderDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ShipDate" class="control-label"></label>
-                <input asp-for="ShipDate" class="form-control" />
-                <span asp-validation-for="ShipDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
-                <input asp-for="UserId" class="form-control" />
-                <span asp-validation-for="UserId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
-<h2>Order Items</h2>
 <table class="table">
     <thead>
         <tr>
-           
-            <th>
-                Order Id
-            </th>
-            <th>
-                Quantity
-            </th>
-            <th>
-                Movie Id
-            </th>
-            <th>
-                Cost
-            </th>
+            <th>Movie</th>
+            <th>Quantity</th>
+            <th>Cost</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in ViewBag.OrderItems as IEnumerable<ZJJ.DVDCentral.BL.Models.OrderItem>)
+        @foreach (var item in Model.OrderItems)
         {
             <tr>
-               
+                <td>@item.MovieTitle</td>
+                <td>@item.Quantity</td>
+                <td>@item.Cost.ToString("C")</td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.OrderId)
+                    <form asp-controller="OrderItem" asp-action="Remove" asp-route-id="@item.MovieId" method="post">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
                 </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Quantity)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.MovieId)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Cost)
-                </td>
-
             </tr>
         }
     </tbody>
@@ -85,10 +35,8 @@
     <a asp-action="Index">Back to List</a>
 </div>
 
-<div>
-    <partial name="_OrderItemPartial" model="Model.OrderItems" />
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

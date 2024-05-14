@@ -189,7 +189,7 @@ namespace ZJJ.DVDCentral.BL
 
         }
 
-        public static Movie  LoadById(int id)
+        public static Movie LoadById(int id)
         {
 
             try
@@ -216,7 +216,7 @@ namespace ZJJ.DVDCentral.BL
                     }
                     else
                     {
-                        throw new Exception();
+                        return null;
                     }
                 }
 
