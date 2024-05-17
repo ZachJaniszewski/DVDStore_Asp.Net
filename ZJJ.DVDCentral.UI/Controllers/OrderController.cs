@@ -27,13 +27,16 @@ namespace ZJJ.DVDCentral.UI.Controllers
                         UserId = oc.Customer.UserId,
                         OrderItems = context.tblOrderItems
                             .Where(oi => oi.OrderId == oc.Order.Id)
-                            .Select(oi => new OrderItem
+                            .Join(context.tblMovies, oi => oi.MovieId, m => m.Id, (oi, m) => new { OrderItem = oi, Movie = m })
+                            .Select(oim => new OrderItem
                             {
-                                Id = oi.Id,
-                                OrderId = oi.OrderId,
-                                Quantity = oi.Quantity,
-                                MovieId = oi.MovieId,
-                                Cost = (float)oi.Cost 
+                                Id = oim.OrderItem.Id,
+                                OrderId = oim.OrderItem.OrderId,
+                                Quantity = oim.OrderItem.Quantity,
+                                MovieId = oim.OrderItem.MovieId,
+                                Cost = (float)oim.OrderItem.Cost,
+                                MovieTitle = oim.Movie.Title,
+                                MovieImagePath = oim.Movie.ImagePath
                             })
                             .ToList()
                     })
@@ -47,51 +50,31 @@ namespace ZJJ.DVDCentral.UI.Controllers
         {
             using (var context = new DVDCentralEntities())
             {
-                var order = (from o in context.tblOrders
-                             join c in context.tblCustomers on o.CustomerId equals c.Id
-                             where o.Id == orderId
-                             select new
-                             {
-                                 o.Id,
-                                 o.OrderDate,
-                                 o.ShipDate,
-                                 c.FirstName,
-                                 c.LastName,
-                                 c.UserId,
-                                 OrderItems = (from oi in context.tblOrderItems
-                                               join m in context.tblMovies on oi.MovieId equals m.Id
-                                               where oi.OrderId == o.Id
-                                               select new
-                                               {
-                                                   oi.MovieId,
-                                                   oi.Quantity,
-                                                   oi.Cost,
-                                                   m.Title,
-                                                   m.ImagePath
-                                               }).ToList()
-                             }).FirstOrDefault();
+                var order = OrderManager.LoadById(orderId);
 
                 if (order == null)
                 {
                     return NotFound();
                 }
 
+                var customer = CustomerManager.LoadById(order.CustomerId);
+
                 var viewModel = new CustomerOrdersVM
                 {
                     OrderId = order.Id,
-                    CustomerName = order.FirstName + " " + order.LastName,
+                    CustomerName = customer.FirstName + " " + customer.LastName,
                     OrderDate = order.OrderDate,
                     ShipDate = order.ShipDate,
-                    SubTotal = (double)order.OrderItems.Sum(item => item.Cost * item.Quantity),
-                    Tax = (double)(order.OrderItems.Sum(item => item.Cost * item.Quantity) * 0.055),
-                    Total = (double)(order.OrderItems.Sum(item => item.Cost * item.Quantity) * 1.055),
+                    SubTotal = order.OrderItems.Sum(item => item.Cost * item.Quantity),
+                    Tax = order.OrderItems.Sum(item => item.Cost * item.Quantity) * 0.055,
+                    Total = order.OrderItems.Sum(item => item.Cost * item.Quantity) * 1.055,
                     OrderItems = order.OrderItems.Select(item => new OrderItemDetail
                     {
                         MovieId = item.MovieId,
                         Quantity = item.Quantity,
-                        Cost = (float)item.Cost,
-                        MovieTitle = item.Title,
-                        MovieImagePath = item.ImagePath
+                        Cost = item.Cost,
+                        MovieTitle = item.MovieTitle,
+                        MovieImagePath = item.MovieImagePath
                     }).ToList()
                 };
 
@@ -136,7 +119,6 @@ namespace ZJJ.DVDCentral.UI.Controllers
         {
             var order = OrderManager.LoadById(id);
             var customer = CustomerManager.LoadById(order.CustomerId);
-            var orderItems = OrderItemManager.LoadByOrderId(id);
 
             var viewModel = new CustomerOrdersVM
             {
@@ -144,10 +126,11 @@ namespace ZJJ.DVDCentral.UI.Controllers
                 CustomerName = customer.FirstName + " " + customer.LastName,
                 OrderDate = order.OrderDate,
                 ShipDate = order.ShipDate,
-                OrderItems = orderItems.Select(oi => new OrderItemDetail
+                OrderItems = order.OrderItems.Select(oi => new OrderItemDetail
                 {
                     MovieId = oi.MovieId,
-                    MovieTitle = MovieManager.LoadById(oi.MovieId).Title,
+                    MovieTitle = oi.MovieTitle,
+                    MovieImagePath = oi.MovieImagePath,
                     Quantity = oi.Quantity,
                     Cost = oi.Cost
                 }).ToList()
@@ -183,26 +166,43 @@ namespace ZJJ.DVDCentral.UI.Controllers
         public IActionResult Delete(int id)
         {
             var order = OrderManager.LoadById(id);
-            ViewBag.OrderItems = OrderItemManager.LoadByOrderId(id);
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.OrderItems = order.OrderItems;
             return View(order);
         }
 
-        [HttpPost]
-        public IActionResult Delete(int id, Order order, bool rollback = false)
+        [HttpPost, ActionName("Delete")]
+        public IActionResult DeleteConfirmed(int id)
         {
             try
             {
-                int result = OrderManager.Delete(id, rollback);
-                return RedirectToAction(nameof(Index));
+                int result = OrderManager.Delete(id);
+                if (result > 0)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Failed to delete the order.");
+                    var order = OrderManager.LoadById(id);
+                    ViewBag.OrderItems = order.OrderItems;
+                    return View(order);
+                }
             }
             catch (Exception ex)
             {
-                ViewBag.Error = ex.Message;
+                ModelState.AddModelError("", "An error occurred while deleting the order.");
+                var order = OrderManager.LoadById(id);
+                ViewBag.OrderItems = order.OrderItems;
                 return View(order);
             }
         }
 
-       
+
 
 
     }

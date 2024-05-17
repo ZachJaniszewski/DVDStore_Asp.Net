@@ -21,7 +21,8 @@ namespace ZJJ.DVDCentral.BL.Models
 
         public float Cost { get; set; }
 
-
+        public string MovieTitle { get; set; }
+        public string MovieImagePath { get; set; }
 
 
     }

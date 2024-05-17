@@ -4,7 +4,6 @@
     ViewData["Title"] = "Edit";
 }
 
-
 <table class="table">
     <thead>
         <tr>
@@ -18,11 +17,14 @@
         @foreach (var item in Model.OrderItems)
         {
             <tr>
-                <td>@item.MovieTitle</td>
+                <td>
+                    <img src="@Url.Content("~/images/" + item.MovieImagePath)" alt="@item.MovieTitle" style="width: 100px; height: 60px;">
+                    @item.MovieTitle
+                </td>
                 <td>@item.Quantity</td>
                 <td>@item.Cost.ToString("C")</td>
                 <td>
-                    <form asp-controller="OrderItem" asp-action="Remove" asp-route-id="@item.MovieId" method="post">
+                    <form asp-controller="OrderItem" asp-action="Remove" asp-route-id="@item.Id" method="post">
                         <button type="submit" class="btn btn-danger">Delete</button>
                     </form>
                 </td>

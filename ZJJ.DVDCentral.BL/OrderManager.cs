@@ -192,20 +192,22 @@ namespace ZJJ.DVDCentral.BL
                                             o.ShipDate,
                                             o.UserId,
                                             OrderItems = (from oi in dc.tblOrderItems
+                                                          join m in dc.tblMovies on oi.MovieId equals m.Id
                                                           where oi.OrderId == o.Id
                                                           select new OrderItem
                                                           {
                                                               Id = oi.Id,
                                                               MovieId = oi.MovieId,
                                                               Quantity = oi.Quantity,
-                                                              Cost = (float)oi.Cost, 
-                                                              OrderId = oi.OrderId
+                                                              Cost = (float)oi.Cost,
+                                                              OrderId = oi.OrderId,
+                                                              MovieTitle = m.Title,
+                                                              MovieImagePath = m.ImagePath
                                                           }).ToList()
                                         }).FirstOrDefault();
 
                     if (orderDetails != null)
                     {
-                      
                         Order order = new Order
                         {
                             Id = orderDetails.Id,
@@ -229,7 +231,6 @@ namespace ZJJ.DVDCentral.BL
                 throw;
             }
         }
-
 
         public static List<Order> Load(int? customerId = null)
         {
