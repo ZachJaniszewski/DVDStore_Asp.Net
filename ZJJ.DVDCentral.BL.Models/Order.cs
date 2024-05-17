@@ -31,5 +31,10 @@ namespace ZJJ.DVDCentral.BL.Models
 
         [DisplayName("Username")]
         public string Username { get; set; }
+
+
+        public double SubTotal { get; set; }
+        public double Tax { get; set; }
+        public double Total { get; set; }
     }
 }

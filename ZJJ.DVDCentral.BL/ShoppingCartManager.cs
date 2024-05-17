@@ -23,24 +23,25 @@ namespace ZJJ.DVDCentral.BL
         public static void Checkout(ShoppingCart cart)
         {
             // Make a new order
-             Order order = new Order
-             {
-                 CustomerId = 1,
-                 UserId = 1,
-                 OrderDate = DateTime.Now,
-                 ShipDate = DateTime.Now.AddDays(3)
-             };
-
+            Order order = new Order
+            {
+                CustomerId = 1,
+                UserId = 1,
+                OrderDate = DateTime.Now,
+                ShipDate = DateTime.Now.AddDays(3),
+                OrderItems = new List<OrderItem>()
+            };
 
             foreach (Movie item in cart.Items)
             {
                 // Make a new orderItem
-                OrderItem orderItem = new OrderItem();
-
-                // Set the OrderItem fields for the item
-                orderItem.MovieId = item.Id;
-                orderItem.Quantity = 1;
-                orderItem.Cost = item.Cost;
+                OrderItem orderItem = new OrderItem
+                {
+                    // Set the OrderItem fields for the item
+                    MovieId = item.Id,
+                    Quantity = 1,
+                    Cost = item.Cost
+                };
 
                 // Add the orderItem to the order's OrderItems collection
                 order.OrderItems.Add(orderItem);
@@ -54,11 +55,22 @@ namespace ZJJ.DVDCentral.BL
             }
 
             // Insert the order into the database
-            int orderId = 0;
-            OrderManager.Insert(order.CustomerId, order.OrderDate, order.ShipDate, order.UserId, ref orderId);
+            int result = OrderManager.Insert(order, false);
 
-            // Clear out the Shopping Cart object
-            cart.Items.Clear();
+            if (result > 0)
+            {
+                // Ensure the OrderId is set on the order and order items
+                int orderId = order.Id;
+
+                // Clear out the Shopping Cart object
+                cart.Items.Clear();
+            }
+            else
+            {
+                // Handle the case where the order insertion failed
+                throw new Exception("Failed to insert the order into the database.");
+            }
         }
+
     }
 }

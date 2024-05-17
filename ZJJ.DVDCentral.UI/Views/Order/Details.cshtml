@@ -26,12 +26,28 @@
     </dl>
 </div>
 
-<partial name="_OrderItemPartial" model="Model.OrderItems.Select(oi => new ZJJ.DVDCentral.UI.ViewModels.OrderItemVM {
-    MovieTitle = oi.MovieTitle,
-    MovieImagePath = oi.MovieImagePath,
-    Quantity = oi.Quantity,
-    Cost = oi.Cost
-})" />
+<table class="table">
+    <thead>
+        <tr>
+            <th>Movie</th>
+            <th>Quantity</th>
+            <th>Cost</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.OrderItems)
+        {
+            <tr>
+                <td>
+                    <img src="@Url.Content("~/images/" + item.MovieImagePath)" alt="@item.MovieTitle" style="width: 100px; height: 60px;">
+                    @item.MovieTitle
+                </td>
+                <td>@item.Quantity</td>
+                <td>@item.Cost.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>
 
 <div class="text-right m-2">
     @Html.ActionLink("Edit", "Edit", new { id = Model.OrderId }, new { @class = "btn btn-primary" }) |

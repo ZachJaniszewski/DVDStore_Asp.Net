@@ -54,10 +54,16 @@ namespace ZJJ.DVDCentral.BL
                 {
                     var transaction = rollback ? dc.Database.BeginTransaction() : null;
 
+                    if (orderItem.OrderId <= 0)
+                    {
+                        throw new Exception("OrderId is not set");
+                    }
+
                     var entity = new tblOrderItem
                     {
-                        
-                        OrderId = orderItem.OrderId,
+
+                        Id = dc.tblOrderItems.Any() ? dc.tblOrderItems.Max(oi => oi.Id) + 1 : 1,
+                        OrderId = orderItem.OrderId, 
                         Quantity = orderItem.Quantity,
                         MovieId = orderItem.MovieId,
                         Cost = orderItem.Cost
@@ -66,13 +72,13 @@ namespace ZJJ.DVDCentral.BL
                     dc.tblOrderItems.Add(entity);
                     int results = dc.SaveChanges();
 
-                    
-                    orderItem.Id = entity.Id; 
+                    // Backfill the OrderItem ID
+                    orderItem.Id = entity.Id;
 
                     if (rollback) transaction?.Rollback();
                     else transaction?.Commit();
 
-                    return results; 
+                    return results;
                 }
             }
             catch (Exception)

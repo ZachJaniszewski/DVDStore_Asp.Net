@@ -65,22 +65,25 @@ namespace ZJJ.DVDCentral.UI.Controllers
                     CustomerName = customer.FirstName + " " + customer.LastName,
                     OrderDate = order.OrderDate,
                     ShipDate = order.ShipDate,
-                    SubTotal = order.OrderItems.Sum(item => item.Cost * item.Quantity),
-                    Tax = order.OrderItems.Sum(item => item.Cost * item.Quantity) * 0.055,
-                    Total = order.OrderItems.Sum(item => item.Cost * item.Quantity) * 1.055,
                     OrderItems = order.OrderItems.Select(item => new OrderItemDetail
                     {
+                        Id = item.Id,
                         MovieId = item.MovieId,
                         Quantity = item.Quantity,
                         Cost = item.Cost,
                         MovieTitle = item.MovieTitle,
                         MovieImagePath = item.MovieImagePath
-                    }).ToList()
+
+                    }).ToList(),
+                    SubTotal = order.OrderItems.Sum(item => item.Cost * item.Quantity),
+                    Tax = order.OrderItems.Sum(item => item.Cost * item.Quantity) * 0.055,
+                    Total = order.OrderItems.Sum(item => item.Cost * item.Quantity) * 1.055
                 };
 
                 return View(viewModel);
             }
         }
+
 
         public IActionResult Create()
         {
@@ -92,6 +95,7 @@ namespace ZJJ.DVDCentral.UI.Controllers
         }
 
         [HttpPost]
+        [HttpPost]
         public IActionResult Create(Order order)
         {
             try
@@ -99,6 +103,12 @@ namespace ZJJ.DVDCentral.UI.Controllers
                 int result = OrderManager.Insert(order);
                 if (result > 0)
                 {
+                    foreach (var item in order.OrderItems)
+                    {
+                        item.OrderId = order.Id; 
+                        OrderItemManager.Insert(item);
+                    }
+
                     HttpContext.Session.Remove("Cart");
                     return RedirectToAction(nameof(Index));
                 }
@@ -114,6 +124,7 @@ namespace ZJJ.DVDCentral.UI.Controllers
                 return View(order);
             }
         }
+
 
         public IActionResult Edit(int id)
         {
@@ -150,8 +161,31 @@ namespace ZJJ.DVDCentral.UI.Controllers
                     CustomerId = CustomerManager.LoadById(viewModel.OrderId).Id,
                     OrderDate = viewModel.OrderDate,
                     ShipDate = viewModel.ShipDate,
-                  
+                    OrderItems = viewModel.OrderItems.Select(oi => new OrderItem
+                    {
+                        Id = oi.Id,
+                        OrderId = viewModel.OrderId, 
+                        MovieId = oi.MovieId,
+                        Quantity = oi.Quantity,
+                        Cost = oi.Cost
+                    }).ToList()
                 };
+
+           
+                var existingOrderItems = OrderItemManager.LoadByOrderId(order.Id);
+
+             
+                foreach (var existingItem in existingOrderItems)
+                {
+                    var updatedItem = order.OrderItems.FirstOrDefault(oi => oi.Id == existingItem.Id);
+                    if (updatedItem != null)
+                    {
+                        existingItem.Quantity = updatedItem.Quantity;
+                        existingItem.MovieId = updatedItem.MovieId;
+                        existingItem.Cost = updatedItem.Cost;
+                        OrderItemManager.Update(existingItem, rollback);
+                    }
+                }
 
                 int result = OrderManager.Update(order, rollback);
                 return RedirectToAction(nameof(Index));
@@ -162,7 +196,6 @@ namespace ZJJ.DVDCentral.UI.Controllers
                 return View(viewModel);
             }
         }
-
         public IActionResult Delete(int id)
         {
             var order = OrderManager.LoadById(id);

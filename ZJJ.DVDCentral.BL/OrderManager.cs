@@ -51,53 +51,79 @@ namespace ZJJ.DVDCentral.BL
                 {
                     using (IDbContextTransaction transaction = rollback ? dc.Database.BeginTransaction() : null)
                     {
-                        tblOrder orderEntity = new tblOrder();
-
-                        // Manually generate the ID
-                        orderEntity.Id = dc.tblOrders.Any() ? dc.tblOrders.Max(o => o.Id) + 1 : 1;
-
-                        orderEntity.CustomerId = order.CustomerId;
-                        orderEntity.OrderDate = order.OrderDate;
-                        orderEntity.ShipDate = order.ShipDate;
-                        orderEntity.UserId = order.UserId;
-
-                        dc.tblOrders.Add(orderEntity);
-                        results += dc.SaveChanges();
-
-                        foreach (var item in order.OrderItems)
+                        try
                         {
-                            tblOrderItem orderItemEntity = new tblOrderItem();
+                            // Get the current maximum OrderId and increment it by 1
+                            int newOrderId = dc.tblOrders.Any() ? dc.tblOrders.Max(o => o.Id) + 1 : 1;
 
-                            // Manually generate the ID for order items
-                            orderItemEntity.Id = dc.tblOrderItems.Any() ? dc.tblOrderItems.Max(oi => oi.Id) + 1 : 1;
+                            tblOrder orderEntity = new tblOrder
+                            {
+                                Id = newOrderId, // Manually set the new OrderId
+                                CustomerId = order.CustomerId,
+                                OrderDate = order.OrderDate,
+                                ShipDate = order.ShipDate,
+                                UserId = order.UserId
+                            };
 
-                            orderItemEntity.OrderId = orderEntity.Id;
-                            orderItemEntity.MovieId = item.MovieId;
-                            orderItemEntity.Quantity = item.Quantity;
-                            orderItemEntity.Cost = item.Cost;
+                            dc.tblOrders.Add(orderEntity);
+                            results += dc.SaveChanges();
 
-                            dc.tblOrderItems.Add(orderItemEntity);
+                            // Retrieve the generated OrderId
+                            order.Id = orderEntity.Id;
+
+                            foreach (var item in order.OrderItems)
+                            {
+                                // Get the current maximum OrderItemId and increment it by 1
+                                int newOrderItemId = dc.tblOrderItems.Any() ? dc.tblOrderItems.Max(oi => oi.Id) + 1 : 1;
+
+                                tblOrderItem orderItemEntity = new tblOrderItem
+                                {
+                                    Id = newOrderItemId, // Manually set the new OrderItemId
+                                    OrderId = order.Id, // Set the OrderId
+                                    MovieId = item.MovieId,
+                                    Quantity = item.Quantity,
+                                    Cost = item.Cost
+                                };
+
+                                dc.tblOrderItems.Add(orderItemEntity);
+                            }
+
+                            results += dc.SaveChanges();
+
+                            if (rollback)
+                            {
+                                transaction?.Rollback();
+                            }
+                            else
+                            {
+                                transaction?.Commit();
+                            }
+
+                            // IMPORTANT - BACKFILL THE ORDER ID
+                            order.Id = orderEntity.Id;
                         }
+                        catch (Exception ex)
+                        {
+                            // Log the error (assuming you have a logging mechanism)
+                            Console.WriteLine("An error occurred while inserting the order: " + ex.Message);
 
-                        results += dc.SaveChanges();
-
-                        // IMPORTANT - BACKFILL THE ORDER ID
-                        order.Id = orderEntity.Id;
-
-                        if (rollback)
-                            transaction?.Rollback();
-                        else
-                            transaction?.Commit();
+                            if (rollback)
+                            {
+                                transaction?.Rollback();
+                            }
+                            throw; // Rethrow the exception after rolling back
+                        }
                     }
                 }
                 return results;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                throw;
+                // Log the outer error (if any)
+                Console.WriteLine("An error occurred in the OrderManager.Insert method: " + ex.Message);
+                throw; // Re-throw the exception to ensure it's not swallowed
             }
         }
-
 
 
 
@@ -112,7 +138,6 @@ namespace ZJJ.DVDCentral.BL
                     IDbContextTransaction transaction = null;
                     if (rollback) transaction = dc.Database.BeginTransaction();
 
-                    // Get the row that we are trying to update
                     tblOrder entity = dc.tblOrders.FirstOrDefault(o => o.Id == order.Id);
 
                     if (entity != null)
@@ -121,12 +146,27 @@ namespace ZJJ.DVDCentral.BL
                         entity.OrderDate = order.OrderDate;
                         entity.ShipDate = order.ShipDate;
                         entity.UserId = order.UserId;
-                   
+
                         results = dc.SaveChanges();
+
+                        // Update the order items
+                        foreach (var item in order.OrderItems)
+                        {
+                            var orderItemEntity = dc.tblOrderItems.FirstOrDefault(oi => oi.Id == item.Id);
+                            if (orderItemEntity != null)
+                            {
+                                orderItemEntity.OrderId = item.OrderId;
+                                orderItemEntity.Quantity = item.Quantity;
+                                orderItemEntity.MovieId = item.MovieId;
+                                orderItemEntity.Cost = item.Cost;
+                            }
+                        }
+
+                        results += dc.SaveChanges();
                     }
                     else
                     {
-                        throw new Exception("Row does not exist");
+                        throw new Exception("Order does not exist");
                     }
 
                     if (rollback) transaction.Rollback();
@@ -135,10 +175,8 @@ namespace ZJJ.DVDCentral.BL
             }
             catch (Exception)
             {
-
                 throw;
             }
-
         }
 
         public static int Delete(int id, bool rollback = false)
@@ -231,6 +269,7 @@ namespace ZJJ.DVDCentral.BL
                 throw;
             }
         }
+
 
         public static List<Order> Load(int? customerId = null)
         {
