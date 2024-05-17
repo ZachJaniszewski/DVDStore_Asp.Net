@@ -196,44 +196,42 @@ namespace ZJJ.DVDCentral.UI.Controllers
                 return View(viewModel);
             }
         }
+
         public IActionResult Delete(int id)
-        {
-            var order = OrderManager.LoadById(id);
-            if (order == null)
-            {
-                return NotFound();
-            }
+    {
+       var order = OrderManager.LoadById(id);
+       if (order == null)
+       {
+           return NotFound();
+       }
 
-            ViewBag.OrderItems = order.OrderItems;
-            return View(order);
-        }
+       ViewBag.OrderItems = order.OrderItems;
+       return View(order);
+   }
 
-        [HttpPost, ActionName("Delete")]
-        public IActionResult DeleteConfirmed(int id)
-        {
-            try
-            {
-                int result = OrderManager.Delete(id);
-                if (result > 0)
-                {
-                    return RedirectToAction(nameof(Index));
-                }
-                else
-                {
-                    ModelState.AddModelError("", "Failed to delete the order.");
-                    var order = OrderManager.LoadById(id);
-                    ViewBag.OrderItems = order.OrderItems;
-                    return View(order);
-                }
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError("", "An error occurred while deleting the order.");
-                var order = OrderManager.LoadById(id);
-                ViewBag.OrderItems = order.OrderItems;
-                return View(order);
-            }
-        }
+   [HttpPost, ActionName("DeleteConfirmed")]
+   public IActionResult DeleteConfirmed(int id)
+   {
+       try
+       {
+           int result = OrderManager.Delete(id);
+           if (result > 0)
+           {
+               return RedirectToAction(nameof(Index));
+           }
+           else
+           {
+               ModelState.AddModelError("", "Failed to delete the order.");
+               return RedirectToAction(nameof(Index));
+           }
+       }
+       catch (Exception ex)
+       {
+           ModelState.AddModelError("", "An error occurred while deleting the order.");
+           return RedirectToAction(nameof(Index));
+       }
+   }
+
 
 
 
