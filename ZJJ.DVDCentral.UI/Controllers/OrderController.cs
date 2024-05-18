@@ -46,42 +46,11 @@ namespace ZJJ.DVDCentral.UI.Controllers
             }
         }
 
-        public IActionResult Details(int orderId)
+        public IActionResult Details(int id)
         {
-            using (var context = new DVDCentralEntities())
-            {
-                var order = OrderManager.LoadById(orderId);
-
-                if (order == null)
-                {
-                    return NotFound();
-                }
-
-                var customer = CustomerManager.LoadById(order.CustomerId);
-
-                var viewModel = new CustomerOrdersVM
-                {
-                    OrderId = order.Id,
-                    CustomerName = customer.FirstName + " " + customer.LastName,
-                    OrderDate = order.OrderDate,
-                    ShipDate = order.ShipDate,
-                    OrderItems = order.OrderItems.Select(item => new OrderItemDetail
-                    {
-                        Id = item.Id,
-                        MovieId = item.MovieId,
-                        Quantity = item.Quantity,
-                        Cost = item.Cost,
-                        MovieTitle = item.MovieTitle,
-                        MovieImagePath = item.MovieImagePath
-
-                    }).ToList(),
-                    SubTotal = order.OrderItems.Sum(item => item.Cost * item.Quantity),
-                    Tax = order.OrderItems.Sum(item => item.Cost * item.Quantity) * 0.055,
-                    Total = order.OrderItems.Sum(item => item.Cost * item.Quantity) * 1.055
-                };
-
-                return View(viewModel);
-            }
+          
+                return View(OrderManager.LoadById(id));
+            
         }
 
 

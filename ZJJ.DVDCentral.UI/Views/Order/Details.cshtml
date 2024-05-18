@@ -1,4 +1,4 @@
-﻿@model ZJJ.DVDCentral.UI.ViewModels.CustomerOrdersVM
+﻿@model ZJJ.DVDCentral.BL.Models.Order
 
 @{
     ViewData["Title"] = "Details";
@@ -26,30 +26,14 @@
     </dl>
 </div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Movie</th>
-            <th>Quantity</th>
-            <th>Cost</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model.OrderItems)
-        {
-            <tr>
-                <td>
-                    <img src="@Url.Content("~/images/" + item.MovieImagePath)" alt="@item.MovieTitle" style="width: 100px; height: 60px;">
-                    @item.MovieTitle
-                </td>
-                <td>@item.Quantity</td>
-                <td>@item.Cost.ToString("C")</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<partial name="_OrderItemPartial" model="Model.OrderItems.Select(oi => new ZJJ.DVDCentral.UI.ViewModels.OrderItemVM {
+    MovieTitle = oi.MovieTitle,
+    MovieImagePath = oi.MovieImagePath,
+    Quantity = oi.Quantity,
+    Cost = oi.Cost
+})" />
 
 <div class="text-right m-2">
-    @Html.ActionLink("Edit", "Edit", new { id = Model.OrderId }, new { @class = "btn btn-primary" }) |
+    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }, new { @class = "btn btn-primary" }) |
     @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-secondary" })
 </div>

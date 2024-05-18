@@ -7,10 +7,10 @@
 <table class="table">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.CustomerName)</th>
-            <th>@Html.DisplayNameFor(model => model.OrderDate)</th>
-            <th>@Html.DisplayNameFor(model => model.ShipDate)</th>
-            <th>@Html.DisplayNameFor(model => model.UserId)</th>
+            <th>@Html.DisplayNameFor(model => model.First().CustomerName)</th>
+            <th>@Html.DisplayNameFor(model => model.First().OrderDate)</th>
+            <th>@Html.DisplayNameFor(model => model.First().ShipDate)</th>
+            <th>@Html.DisplayNameFor(model => model.First().UserId)</th>
             <th>Total</th>
             <th></th>
         </tr>
@@ -24,7 +24,12 @@
                 <td>@order.OrderDate.ToString("MM/dd/yyyy")</td>
                 <td>@order.ShipDate.ToString("MM/dd/yyyy")</td>
                 <td>@order.UserId</td>
-                <td>@order.OrderItems.Sum(oi => oi.Cost * oi.Quantity).ToString("C")</td>
+                @{
+                    var subtotal = order.OrderItems.Sum(oi => oi.Cost * oi.Quantity);
+                    var tax = subtotal * 0.055;
+                    var total = subtotal + tax;
+                }
+                <td>@total.ToString("C")</td> 
                 <td>
                     @Html.ActionLink("Edit", "Edit", new { id = order.Id }) |
                     @Html.ActionLink("Details", "Details", new { id = order.Id }) |
