@@ -37,8 +37,8 @@ public partial class DVDCentralEntities : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     { 
-    //optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ZJJ.DVDCentral.DB;Integrated Security=True");
-    optionsBuilder.UseSqlServer("Data Source=server-35200-300088297.database.windows.net;Initial Catalog=dvdcentraldb; User ID=300088297db;Password=Test123!; Connect Timeout=30;Encrypt=True; Trust Server Certificate=False;Application Intent=ReadWrite;Multi Subnet Failover=False");
+    optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ZJJ.DVDCentral.DB;Integrated Security=True");
+    //optionsBuilder.UseSqlServer("Data Source=server-35200-300088297.database.windows.net;Initial Catalog=dvdcentraldb; User ID=300088297db;Password=Test123!; Connect Timeout=30;Encrypt=True; Trust Server Certificate=False;Application Intent=ReadWrite;Multi Subnet Failover=False");
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

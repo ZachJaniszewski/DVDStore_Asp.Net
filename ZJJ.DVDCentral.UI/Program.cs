@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using ZJJ.DVDCentral.PL;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -14,6 +17,7 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 
 });
+
 
 var app = builder.Build();
 
