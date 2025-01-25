@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using ZJJ.DVDCentral.BL.Models;
 using ZJJ.DVDCentral.PL;
+using ZJJ.DVDCentral.PL.Entities;
 
 namespace ZJJ.DVDCentral.BL
 {

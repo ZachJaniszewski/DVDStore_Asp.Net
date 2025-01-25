@@ -1,17 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace ZJJ.DVDCentral.PL;
+namespace ZJJ.DVDCentral.PL.Entities;
 
 public partial class tblOrder
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
-    public int CustomerId { get; set; }
+    public Guid CustomerId { get; set; }
 
     public DateTime OrderDate { get; set; }
 
     public DateTime ShipDate { get; set; }
 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 }

@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ZJJ.DVDCentral.PL.Entities;
 
 namespace ZJJ.DVDCentral.PL.Test
-  
+
 {
     [TestClass]
     public class utDirector

@@ -1,5 +1,6 @@
 
 using System.Xml;
+using ZJJ.DVDCentral.PL.Entities;
 
 namespace ZJJ.DVDCentral.PL.Test
 {

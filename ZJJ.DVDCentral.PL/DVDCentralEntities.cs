@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using ZJJ.DVDCentral.PL.Entities;
 
 namespace ZJJ.DVDCentral.PL;
 

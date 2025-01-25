@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace ZJJ.DVDCentral.PL;
+namespace ZJJ.DVDCentral.PL.Entities;
 
 public partial class tblDirector
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     public string FirstName { get; set; } = null!;
 

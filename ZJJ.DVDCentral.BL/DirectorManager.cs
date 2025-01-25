@@ -8,6 +8,7 @@ using System.Xml.Linq;
 using System.Xml;
 using ZJJ.DVDCentral.BL.Models;
 using ZJJ.DVDCentral.PL;
+using ZJJ.DVDCentral.PL.Entities;
 
 namespace ZJJ.DVDCentral.BL
 {
